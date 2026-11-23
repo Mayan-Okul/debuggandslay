@@ -15,5 +15,3 @@
 .stk.is-dragging { cursor: grabbing; }
 .stk-drag { position: relative; height: 100%; width: auto; will-change: transform; }
 .stk img { pointer-events: none; }
-
-a[href*="netlify.com"][href*="badge"], .netlify-badge, [class*="netlify-badge"] { display: none !important; }

@@ -73,3 +73,5 @@ main {
     scroll-behavior: auto;
   }
 }
+
+a[href*="netlify.com"][href*="badge"], .netlify-badge, [class*="netlify-badge"], #netlify-badge, [id*="netlify-badge"], a[href*="netlify.com"] img, [data-netlify-badge], .netlify-identity-widget { display: none !important; }
