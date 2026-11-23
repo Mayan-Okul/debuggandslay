@@ -9,6 +9,7 @@
     "stickers": "python scripts/cutout.py"
   },
   "devDependencies": {
+    "playwright": "^1.65.1",
     "vite": "^5.4.0"
   },
   "dependencies": {
