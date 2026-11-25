@@ -1,0 +1,42 @@
+[
+  {
+    "width": 360,
+    "stickersCount": 11,
+    "hasHorizontalScroll": false,
+    "allStickersInside": true,
+    "noteTextInside": true,
+    "screenshot": "/home/mnyapola/debuggandslay/screenshots/tuesday_360px.png"
+  },
+  {
+    "width": 390,
+    "stickersCount": 11,
+    "hasHorizontalScroll": false,
+    "allStickersInside": true,
+    "noteTextInside": true,
+    "screenshot": "/home/mnyapola/debuggandslay/screenshots/tuesday_390px.png"
+  },
+  {
+    "width": 768,
+    "stickersCount": 11,
+    "hasHorizontalScroll": false,
+    "allStickersInside": true,
+    "noteTextInside": true,
+    "screenshot": "/home/mnyapola/debuggandslay/screenshots/tuesday_768px.png"
+  },
+  {
+    "width": 1024,
+    "stickersCount": 11,
+    "hasHorizontalScroll": false,
+    "allStickersInside": true,
+    "noteTextInside": true,
+    "screenshot": "/home/mnyapola/debuggandslay/screenshots/tuesday_1024px.png"
+  },
+  {
+    "width": 1440,
+    "stickersCount": 11,
+    "hasHorizontalScroll": false,
+    "allStickersInside": true,
+    "noteTextInside": true,
+    "screenshot": "/home/mnyapola/debuggandslay/screenshots/tuesday_1440px.png"
+  }
+]
