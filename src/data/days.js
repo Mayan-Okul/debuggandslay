@@ -32,22 +32,25 @@ export const DAYS = [
     font: "f-thorm",
     tilt: 2,
     dir: "/stickers/streetwear-y2k",
-    count: 9,
+    count: 11,
     kicker: "🛹 Tuesday — Streetwear / Y2K",
     title: "THE STREET STYLE TAKEOVER",
     text: "Baggy fits, bold vibes, and unapologetic drip. Throw it back to Y2K or pull up as your favourite meme.",
     rows: {
       wide: [
-        ["s01", "s02", "s05", "s08", "s03"],
-        ["s09", "s07", "s06", "s04"]
+        ["s01", "s10", "s02", "s05", "s08", "s03"],
+        ["s09", "s07", "s06", "s11", "s04"]
       ],
       tall: [
-        ["s01", "s02", "s08"],
-        ["s04", "s05", "s03"],
+        ["s01", "s10", "s02", "s08"],
+        ["s04", "s05", "s03", "s11"],
         ["s09", "s07", "s06"]
       ]
     },
-    center: "s05"
+    center: "s05",
+    verticalScale: {
+      tall: 0.75
+    }
   },
   {
     id: "wed",

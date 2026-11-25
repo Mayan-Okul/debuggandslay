@@ -123,12 +123,14 @@ function layout(sec, d, mode) {
   const aspect = mode === "wide" ? 1.4 : 0.8;
   const rows = d.rows[mode];
   const R = rows.length;
-  const rowH = mode === "wide" ? [60, 66] : [48, 48, 48];
+  const defaultRowH = mode === "wide" ? [60, 66] : [48, 48, 48];
+  const rowH = d.rowHeights?.[mode] || defaultRowH;
+  const vScale = d.verticalScale?.[mode] ?? 1;
   const rnd = seeded(d.id.charCodeAt(0) * 31 + d.id.charCodeAt(1));
   const boxes = [];
 
   rows.forEach((row, ri) => {
-    const H = rowH[ri];
+    const H = (rowH[ri] ?? defaultRowH[ri] ?? defaultRowH[defaultRowH.length - 1]) * vScale;
     const hs = row.map((n) => H * (n === d.center ? 1.08 : 1));
     const ws = row.map((n, i) => (nat[n] * hs[i]) / aspect);
     const sum = ws.reduce((a, b) => a + b, 0);
@@ -137,7 +139,8 @@ function layout(sec, d, mode) {
     const fitOverlap = row.length > 1 ? (sum - 100) / (row.length - 1) : 0;
     const o = row.length > 1 ? Math.max(minOverlap, fitOverlap) : 0;
     const totalSpan = Math.min(100, sum - o * Math.max(0, row.length - 1));
-    const rowTop = (ri * (100 - rowH[R - 1])) / Math.max(1, R - 1);
+    const lastH = (rowH[R - 1] ?? defaultRowH[R - 1] ?? defaultRowH[defaultRowH.length - 1]) * vScale;
+    const rowTop = (ri * (vScale * 100 - lastH)) / Math.max(1, R - 1);
     let x = Math.max(0, (100 - totalSpan) / 2);
 
     row.forEach((n, i) => {
