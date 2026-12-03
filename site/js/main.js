@@ -56,7 +56,7 @@
 
     sec.innerHTML =
       '<div class="stage">' +
-      '<div class="note" style="--tilt:' + d.tilt + 'deg"><img src="img/note.png" alt="" width="818" height="607"><div class="note-text">' +
+      '<div class="note" style="--tilt:' + d.tilt + 'deg"><img src="img/note.webp" alt="" width="818" height="607"><div class="note-text">' +
       '<p class="kicker">' + d.kicker + '</p><h2 class="title ' + d.font + '">' + d.title + '</h2><p class="day-desc">' + d.text + '</p></div></div>' +
       '<div class="board">' + imgs + '</div></div>';
     main.insertBefore(sec, null);

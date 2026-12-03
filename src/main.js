@@ -84,7 +84,7 @@ DAYS.filter((d) => d.ready).forEach((d) => {
 
   sec.innerHTML =
     `<div class="stage">` +
-    `<div class="note" style="--tilt:${d.tilt}deg"><img src="/note.png" alt="" width="503" height="334" decoding="async"><div class="note-text">` +
+    `<div class="note" style="--tilt:${d.tilt}deg"><img src="/note.webp" alt="" width="503" height="334" decoding="async"><div class="note-text">` +
     `<p class="day-kicker">${d.kicker}</p><h2 class="title ${d.font}">${d.title}</h2><p class="day-desc">${d.text}</p></div></div>` +
     `<div class="board">${imgs}</div></div>`;
   main.appendChild(sec);
