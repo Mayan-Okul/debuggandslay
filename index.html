@@ -34,6 +34,7 @@
       href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Caveat:wght@400;700&family=Manrope:wght@400;500;600;700;800&family=Rubik+Distressed&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="image" href="/logo/logo.webp" fetchpriority="high" />
     <link rel="stylesheet" href="/src/styles/tokens.css" />
     <link rel="stylesheet" href="/src/styles/base.css" />
     <link rel="stylesheet" href="/src/styles/slides.css" />
@@ -50,6 +51,11 @@
               class="logo"
               src="/logo/logo.webp"
               alt="Zone01 Kisumu logo"
+              width="1031"
+              height="401"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
             />
             <h1 class="chips" id="headline" aria-label="Debugg and Slay Week"></h1>
             <ul class="facts">
@@ -61,7 +67,7 @@
           </div>
 
           <div class="note" style="--tilt: 1.5deg">
-            <img src="/note.webp" alt="" width="503" height="334" />
+            <img src="/note.webp" alt="" width="503" height="334" loading="eager" decoding="async" />
             <div class="note-text">
               <p class="kicker">WELCOME</p>
               <p>
@@ -82,7 +88,7 @@
       <h2 class="footer-title">See you at Zone01.</h2>
       <p class="footer-date">14 – 18 Dec 2026</p>
       <p class="footer-signoff">Less bugs, more drip, dress to impress</p>
-      <img class="footer-logo" src="/logo/logo.webp" alt="Zone01 Kisumu logo" />
+      <img class="footer-logo" src="/logo/logo.webp" alt="Zone01 Kisumu logo" width="1031" height="401" decoding="async" />
     </footer>
 
     <script type="module" src="/src/main.js"></script>

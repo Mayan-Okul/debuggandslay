@@ -19,6 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Caveat:wght@400;700&family=Manrope:wght@400;500;600;700;800&family=Rubik+Distressed&display=swap"
       rel="stylesheet"
     />
+    <link rel="preload" as="image" href="img/logo.webp" fetchpriority="high" />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
@@ -35,6 +36,9 @@
               alt="Zone01 Kisumu logo"
               width="1031"
               height="401"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
             />
             <h1 class="chips" id="headline" aria-label="Debugg and Slay Week"></h1>
             <ul class="facts">
@@ -46,7 +50,7 @@
           </div>
 
           <div class="note" style="--tilt: 1.5deg">
-            <img src="img/note.webp" alt="" width="818" height="607" />
+            <img src="img/note.webp" alt="" width="818" height="607" loading="eager" decoding="async" />
             <div class="note-text">
               <p class="kicker">WELCOME</p>
               <p>
@@ -63,9 +67,9 @@
       </section>
     </main>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-    <script src="js/data.js"></script>
-    <script src="js/main.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script defer src="js/data.js"></script>
+    <script defer src="js/main.js"></script>
   </body>
 </html>
