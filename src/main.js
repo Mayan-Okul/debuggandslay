@@ -67,6 +67,8 @@ function addTab(id, label) {
 
 addTab("intro", "INTRO");
 
+/* Build day sections with placeholder stickers (no src yet) */
+const daySections = {};
 DAYS.filter((d) => d.ready).forEach((d) => {
   addTab(d.id, d.tab);
   const sec = document.createElement("section");
@@ -78,7 +80,8 @@ DAYS.filter((d) => d.ready).forEach((d) => {
   const imgs = ids
     .map((n, idx) => {
       const url = `${d.dir}/${n}.webp`;
-      return `<div class="stk" data-n="${n}" style="--img:url(&quot;${url}&quot;)"><div class="stk-drag"><img src="${url}" alt="${d.tab} outfit inspiration sticker ${idx + 1} of ${ids.length}" draggable="false" decoding="async"><i class="shine"></i></div></div>`;
+      const dims = d.stickers[n] || { w: 600, h: 1000 };
+      return `<div class="stk" data-n="${n}" style="--img:url(&quot;${url}&quot;)"><div class="stk-drag"><img data-src="${url}" alt="${d.tab} outfit inspiration sticker ${idx + 1} of ${ids.length}" draggable="false" decoding="async" width="${dims.w}" height="${dims.h}"><i class="shine"></i></div></div>`;
     })
     .join("");
 
@@ -88,6 +91,7 @@ DAYS.filter((d) => d.ready).forEach((d) => {
     `<p class="day-kicker">${d.kicker}</p><h2 class="title ${d.font}">${d.title}</h2><p class="day-desc">${d.text}</p></div></div>` +
     `<div class="board">${imgs}</div></div>`;
   main.appendChild(sec);
+  daySections[d.id] = { section: sec, data: d, ids, loaded: false, loadPromise: null };
 });
 
 /* Active nav pill tracking */
@@ -109,15 +113,15 @@ if ("IntersectionObserver" in window) {
   document.querySelectorAll("main > section").forEach((s) => io.observe(s));
 }
 
-/* Tight scrapbook overlap layout (zero spacing gaps) */
+/* Tight scrapbook overlap layout (zero spacing gaps) — uses stored dimensions */
 function layout(sec, d, mode) {
   const board = $(".board", sec);
   const stks = {};
   const nat = {};
   board.querySelectorAll(".stk").forEach((el) => {
     stks[el.dataset.n] = el;
-    const im = el.querySelector("img");
-    nat[el.dataset.n] = im.naturalWidth && im.naturalHeight ? im.naturalWidth / im.naturalHeight : 0.65;
+    const dims = d.stickers[el.dataset.n] || { w: 600, h: 1000 };
+    nat[el.dataset.n] = dims.w / dims.h;
   });
 
   const aspect = mode === "wide" ? 1.4 : 0.8;
@@ -169,6 +173,77 @@ function layout(sec, d, mode) {
   });
 
   return boxes;
+}
+
+/* Load a day's stickers: swap data-src -> src */
+function loadDayStickers(dayId) {
+  const day = daySections[dayId];
+  if (!day || day.loaded) return Promise.resolve();
+  if (day.loadPromise) return day.loadPromise;
+
+  day.loadPromise = new Promise((resolve) => {
+    const board = $(".board", day.section);
+    const imgs = board.querySelectorAll("img[data-src]");
+    let loadedCount = 0;
+    const total = imgs.length;
+
+    if (total === 0) {
+      day.loaded = true;
+      resolve();
+      return;
+    }
+
+    imgs.forEach((img) => {
+      img.src = img.dataset.src;
+      img.removeAttribute("data-src");
+      const onLoad = () => {
+        loadedCount++;
+        img.removeEventListener("load", onLoad);
+        img.removeEventListener("error", onLoad);
+        if (loadedCount === total) {
+          day.loaded = true;
+          resolve();
+        }
+      };
+      img.addEventListener("load", onLoad, { once: true });
+      img.addEventListener("error", onLoad, { once: true });
+    });
+  });
+
+  return day.loadPromise;
+}
+
+/* IntersectionObserver for lazy-loading day stickers (150% rootMargin) */
+const stickerLoadObserver = new IntersectionObserver(
+  (entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const dayId = entry.target.id;
+        if (dayId && dayId !== "intro" && daySections[dayId]) {
+          loadDayStickers(dayId);
+          stickerLoadObserver.unobserve(entry.target);
+        }
+      }
+    });
+  },
+  { rootMargin: "150%" }
+);
+
+Object.values(daySections).forEach(({ section, data }) => {
+  if (data.id !== "intro") {
+    stickerLoadObserver.observe(section);
+  }
+});
+
+/* Load Monday's stickers right after intro paints */
+function loadMondayAfterIntro() {
+  const mon = daySections.mon;
+  if (mon) loadDayStickers("mon");
+}
+if (document.readyState === "complete") {
+  loadMondayAfterIntro();
+} else {
+  window.addEventListener("load", loadMondayAfterIntro, { once: true });
 }
 
 /* Interactive pop-above, desktop drag, shine & snap-back */
@@ -282,7 +357,6 @@ function buildTimeline(sec, d, boxes, isMobile) {
     const rot = parseFloat(el.dataset.rot || "0");
     const big = b.n === d.center;
 
-    
     tl.fromTo(
       el,
       {
@@ -324,6 +398,7 @@ function buildTimeline(sec, d, boxes, isMobile) {
   return tl;
 }
 
+/* Wait for all images in a section to be decoded */
 function whenSectionImagesReady(sec) {
   const imgs = Array.from(sec.querySelectorAll("img"));
   const waiters = imgs.map((img) => {

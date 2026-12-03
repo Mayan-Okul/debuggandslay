@@ -36,8 +36,9 @@
   }
   tab("intro", "INTRO");
 
-  /* day slides */
-  var main = $("#main");
+  /* day slides - build with placeholder stickers (data-src) */
+  var daySections = {};
+  var mainEl = $("#main");
   DAYS.filter(function (d) { return d.ready; }).forEach(function (d) {
     tab(d.id, d.tab);
     var sec = document.createElement("section");
@@ -48,18 +49,19 @@
       row.forEach(function (id) { if (ids.indexOf(id) === -1) ids.push(id); });
     });
 
-    var imgs = "";
-    ids.forEach(function (n, idx) {
+    var imgs = ids.map(function (n, idx) {
       var url = d.dir + "/" + n + ".webp";
-      imgs += '<div class="stk" data-n="' + n + '" style="--img:url(&quot;' + new URL(url, document.baseURI).href + '&quot;)"><div class="stk-drag"><img src="' + url + '" alt="' + d.tab + ' outfit inspiration sticker ' + (idx + 1) + ' of ' + ids.length + '" draggable="false"><i class="shine"></i></div></div>';
-    });
+      var dims = d.stickers[n] || { w: 600, h: 1000 };
+      return '<div class="stk" data-n="' + n + '" style="--img:url(&quot;' + new URL(url, document.baseURI).href + '&quot;)"><div class="stk-drag"><img data-src="' + url + '" alt="' + d.tab + ' outfit inspiration sticker ' + (idx + 1) + ' of ' + ids.length + '" draggable="false" decoding="async" width="' + dims.w + '" height="' + dims.h + '"><i class="shine"></i></div></div>';
+    }).join("");
 
     sec.innerHTML =
       '<div class="stage">' +
-      '<div class="note" style="--tilt:' + d.tilt + 'deg"><img src="img/note.webp" alt="" width="818" height="607"><div class="note-text">' +
+      '<div class="note" style="--tilt:' + d.tilt + 'deg"><img src="img/note.webp" alt="" width="818" height="607" decoding="async"><div class="note-text">' +
       '<p class="kicker">' + d.kicker + '</p><h2 class="title ' + d.font + '">' + d.title + '</h2><p class="day-desc">' + d.text + '</p></div></div>' +
       '<div class="board">' + imgs + '</div></div>';
-    main.insertBefore(sec, null);
+    mainEl.appendChild(sec);
+    daySections[d.id] = { section: sec, data: d, ids: ids, loaded: false, loadPromise: null };
   });
 
   /* active tab */
@@ -73,13 +75,13 @@
     document.querySelectorAll("main > section").forEach(function (s) { io.observe(s); });
   }
 
-  /* scrapbook board layout: overlapping collage cluster, zero spacing gaps */
+  /* scrapbook board layout: overlapping collage cluster, zero spacing gaps — uses stored dimensions */
   function layout(sec, d, mode) {
     var board = $(".board", sec), stks = {}, nat = {};
     board.querySelectorAll(".stk").forEach(function (el) {
       stks[el.dataset.n] = el;
-      var im = el.querySelector("img");
-      nat[el.dataset.n] = (im.naturalWidth && im.naturalHeight) ? im.naturalWidth / im.naturalHeight : 0.65;
+      var dims = d.stickers[el.dataset.n] || { w: 600, h: 1000 };
+      nat[el.dataset.n] = dims.w / dims.h;
     });
     var aspect = mode === "wide" ? 1.4 : 0.8, rows = d.rows[mode], R = rows.length;
     var rowH = mode === "wide" ? [60, 66] : [48, 48, 48];
@@ -114,6 +116,77 @@
       });
     });
     return boxes;
+  }
+
+  /* Load a day's stickers: swap data-src -> src */
+  function loadDayStickers(dayId) {
+    var day = daySections[dayId];
+    if (!day || day.loaded) return Promise.resolve();
+    if (day.loadPromise) return day.loadPromise;
+
+    day.loadPromise = new Promise(function (resolve) {
+      var board = $(".board", day.section);
+      var imgs = board.querySelectorAll("img[data-src]");
+      var loadedCount = 0;
+      var total = imgs.length;
+
+      if (total === 0) {
+        day.loaded = true;
+        resolve();
+        return;
+      }
+
+      imgs.forEach(function (img) {
+        img.src = img.dataset.src;
+        img.removeAttribute("data-src");
+        var onLoad = function () {
+          loadedCount++;
+          img.removeEventListener("load", onLoad);
+          img.removeEventListener("error", onLoad);
+          if (loadedCount === total) {
+            day.loaded = true;
+            resolve();
+          }
+        };
+        img.addEventListener("load", onLoad);
+        img.addEventListener("error", onLoad);
+      });
+    });
+
+    return day.loadPromise;
+  }
+
+  /* IntersectionObserver for lazy-loading day stickers (150% rootMargin) */
+  var stickerLoadObserver = new IntersectionObserver(
+    function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var dayId = entry.target.id;
+          if (dayId && dayId !== "intro" && daySections[dayId]) {
+            loadDayStickers(dayId);
+            stickerLoadObserver.unobserve(entry.target);
+          }
+        }
+      });
+    },
+    { rootMargin: "150%" }
+  );
+
+  Object.values(daySections).forEach(function (day) {
+    if (day.data.id !== "intro") {
+      stickerLoadObserver.observe(day.section);
+    }
+  });
+
+  /* Load Monday's stickers right after intro paints */
+  function loadMondayAfterIntro() {
+    var mon = daySections.mon;
+    if (mon) loadDayStickers("mon");
+  }
+  if (document.readyState === "complete") {
+    loadMondayAfterIntro();
+  } else {
+    window.addEventListener("load", loadMondayAfterIntro, { once: true });
   }
 
   /* interactive drag, hover lift, shine & z-index focus */
@@ -186,23 +259,75 @@
     return tl;
   }
 
+  function whenSectionImagesReady(sec) {
+    var imgs = Array.prototype.slice.call(sec.querySelectorAll("img"));
+    var waiters = imgs.map(function (img) {
+      if (img.complete) {
+        return img.decode ? img.decode().catch(function () {}) : Promise.resolve();
+      }
+      return new Promise(function (res) {
+        var done = function () {
+          if (img.decode) img.decode().catch(function () {}).finally(res);
+          else res();
+        };
+        img.addEventListener("load", done, { once: true });
+        img.addEventListener("error", done, { once: true });
+      });
+    });
+    return Promise.all(waiters);
+  }
+
   function init() {
     if (!window.gsap || !window.ScrollTrigger) return;
     gsap.registerPlugin(ScrollTrigger);
     var mm = gsap.matchMedia();
     DAYS.filter(function (d) { return d.ready; }).forEach(function (d) {
       var sec = document.getElementById(d.id);
+      if (!sec) return;
       wireInteractions(sec);
       function run(mode) {
+        var isMobile = mode === "tall";
         var boxes = layout(sec, d, mode);
-        if (reduce) return;
-        var tl = buildTimeline(sec, d, boxes);
-        var st = ScrollTrigger.create({
-          trigger: sec, start: "top 68%", once: true,
-          onEnter: function () { tl.play(); }
+        var ready = false;
+        var readyPromise = whenSectionImagesReady(sec).then(function () {
+          ready = true;
+          boxes = layout(sec, d, mode);
         });
-        if (sec.getBoundingClientRect().top < window.innerHeight * 0.72) tl.play();
-        return function () { st.kill(); tl.kill(); };
+
+        if (reduce) return;
+
+        var tl = null;
+        var played = false;
+
+        var playOnce = function () {
+          if (played) return;
+          played = true;
+          var start = function () {
+            tl = buildTimeline(sec, d, boxes, isMobile);
+            tl.play();
+          };
+          if (ready) start();
+          else readyPromise.then(start);
+        };
+
+        var st = ScrollTrigger.create({
+          trigger: sec, start: isMobile ? "top 88%" : "top 72%", once: true,
+          onEnter: playOnce
+        });
+
+        if (sec.getBoundingClientRect().top < window.innerHeight * (isMobile ? 0.9 : 0.72)) {
+          playOnce();
+        }
+
+        var navClicks = [];
+        links.forEach(function (a) {
+          if (a.dataset.id === d.id) {
+            a.addEventListener("click", playOnce);
+            navClicks.push(a);
+          }
+        });
+
+        return function () { st.kill(); if (tl) tl.kill(); navClicks.forEach(function (a) { a.removeEventListener("click", playOnce); }); };
       }
       mm.add("(min-width: 900px)", function () { return run("wide"); });
       mm.add("(max-width: 899px)", function () { return run("tall"); });
